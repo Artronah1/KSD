@@ -60,6 +60,16 @@ ksd 会检查集合类型是 `ipv4_addr`，不是就拒绝使用并报错。
 | `wan_device` | 空 | 显式指定设备（如 `eth1`），跳过 ubus 探测 |
 | `allowed_iface` | `lo` `br-lan` | 受信任出接口，放行。**写错会把自己的 SSH 挡掉** |
 | `allowed_mark` | `0x50535732` `0x000000ff` | passwall2 打的 mark |
+| `auto_fwmark` | `1` | 自动探测代理当前使用的 mark 并追加到信任列表 |
+| `fwmark_source_path` | `/usr/share/passwall2/nftables.sh` | 从哪个脚本读取 `FWMARK=`（仅当活动规则集探测失败时使用） |
+
+> **`auto_fwmark=1`（默认）**：ksd 每个校验周期从活动的 passwall2 规则集
+> （`inet passwall2`）里读出代理实际使用的 mark，并追加到 `allowed_mark`。
+> 如果代理升级后改了 mark（例如 Passwall2 26.x 把 `0x50535732` 改成
+> `0x50005732`），ksd 会自动跟随并在下一个周期重装规则集 —— 不会再出现
+> “更新 passwall2 之后 DNS 突然挂掉”。活动规则集优先于脚本文件；两者都读不
+> 到 mark，或规则集中出现多个不同的 mark 时，不猜测、不追加。
+> 想固定则不写 `auto_fwmark`（或设为 `0`），只用 `allowed_mark`。
 
 > `br-lan` 一定要在 `allowed_iface` 里，否则从 LAN 侧 SSH 进路由器会被 output 链终止规则 drop。
 

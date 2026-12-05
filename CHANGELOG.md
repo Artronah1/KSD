@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-05
+
+### Added
+
+- **Automatic firewall-mark detection (`auto_fwmark=1`, default on).**
+  ksd now reads the routing proxy's firewall mark from its live ruleset
+  (`inet passwall2`), falling back to the package script's `FWMARK=`
+  (configurable via `fwmark_source_path`), and adds the value to
+  `allowed_mark` on its own.
+
+  This closes the failure mode that caused a real outage: Passwall2 26.x
+  changed its mark from `0x50535732` to `0x50005732`, so every marked
+  packet (the VPN tunnel and DNSCrypt's anonymized-relay egress) stopped
+  matching `allowed_mark` and fell through to the terminal drop — DNS
+  died while "the internet still worked". Detection is idempotent, runs
+  at startup and every verify cycle, and re-installs the ruleset when the
+  mark changes.
+
+  Precedence is live ruleset over package script: only the live value
+  reflects what the proxy has applied. When neither source yields a mark,
+  or when the ruleset contains more than one distinct mark, nothing is
+  added — ksd never guesses a firewall mark.
+
+- `status` shows the detected mark and where it came from.
+
 ## [1.5.0] — 2026-10-05
 
 ### Added

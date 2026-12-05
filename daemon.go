@@ -248,6 +248,18 @@ func (d *Daemon) handleEmptySource(now time.Time, why string) {
 func (d *Daemon) verifyTick(wan WANStatus) {
 	c, st := d.c, d.st
 
+	// A proxy upgrade can change its firewall mark without touching ksd. Re-learn
+	// it every verify cycle: if it changed, the model diverges from the kernel and
+	// the verification below reinstalls automatically. This is what stops the
+	// "DNS died after a Passwall2 update" failure from recurring.
+	if added := c.EnsureDetectedFwmark(); added != "" {
+		Warnf("proxy firewall mark changed — now trusting %s; re-installing ruleset", added)
+		if st.Mode == "full" {
+			d.tryFull(wan)
+			return
+		}
+	}
+
 	// Re-check flow offloading: if it was enabled while the daemon is
 	// running, forward_protect is bypassed. Log only on transition to
 	// avoid spamming every tick.

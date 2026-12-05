@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const ksdVersion = "1.3.3"
+const ksdVersion = "1.6.0"
 
 func usage() {
 	fmt.Fprintf(os.Stderr, `ksd %s — nftables killswitch daemon for OpenWrt
@@ -91,6 +91,12 @@ func load(args []string) (*Config, *State, bool) {
 	} else if err := cfg.Validate(); err != nil {
 		Errorf("invalid configuration: %v — using built-in defaults", err)
 		cfg, fromFile = DefaultConfig(), false
+	}
+
+	// Learn the proxy's current firewall mark and add it to the trusted set.
+	// Done after validation so the appended value is normalized like the rest.
+	if added := cfg.EnsureDetectedFwmark(); added != "" {
+		Infof("auto-detected proxy firewall mark %s (add to allowed_mark to pin it)", added)
 	}
 
 	if *debug {
@@ -361,6 +367,13 @@ func cmdStatus(args []string) {
 	fmt.Printf("    mss / ttl      : %v / %v\n", cfg.MSSClamp, cfg.TTLSet)
 	fmt.Printf("    forward protect: %v\n", cfg.ForwardProtect)
 	fmt.Printf("    marks          : %s\n", strings.Join(cfg.AllowedMarks, " "))
+	if cfg.AutoFwmark {
+		if m, src := DetectFwmark(cfg); m != "" {
+			fmt.Printf("    auto fwmark    : %s (%s)\n", m, src)
+		} else {
+			fmt.Printf("    auto fwmark    : on (no mark detected; source %s)\n", cfg.FwmarkSourcePath)
+		}
+	}
 	fmt.Printf("    empty grace    : %ds\n", cfg.EmptySourceGraceSec)
 	fmt.Printf("    max elements   : %d\n", cfg.MaxVPSElements)
 	fmt.Printf("    full fails     : %d / %d\n", st.FullFail, cfg.FullFailMax)

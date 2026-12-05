@@ -53,6 +53,10 @@ type Config struct {
 	StaticVPS      []string
 	MergeStaticVPS bool
 
+	// --- proxy firewall mark discovery ---
+	AutoFwmark       bool   // auto_fwmark: trust the proxy's current mark
+	FwmarkSourcePath string // fwmark_source_path: package script declaring FWMARK
+
 	DOHServers []string
 	NTPServers []string
 
@@ -110,6 +114,9 @@ func DefaultConfig() *Config {
 		SourceFamily: "inet",
 		SourceTable:  "passwall2",
 		SourceSet:    "psw2_vps",
+
+		AutoFwmark:       true,
+		FwmarkSourcePath: DefaultPasswallScript,
 
 		WANInterface:  "wan",
 		AllowedIfaces: []string{"lo", "br-lan"},
@@ -247,6 +254,9 @@ func LoadConfig(path string) (*Config, error) {
 	c.LogFile = getStr("log_file", "")
 	c.LogMaxKB = int64(getInt("log_max_kb", 512))
 
+	c.AutoFwmark = getBool("auto_fwmark", c.AutoFwmark)
+	c.FwmarkSourcePath = getStr("fwmark_source_path", c.FwmarkSourcePath)
+
 	c.AllowedMarks = getList("allowed_mark", c.AllowedMarks)
 	c.AllowedIfaces = getList("allowed_iface", c.AllowedIfaces)
 	c.StaticVPS = splitCSV(getList("static_vps", nil))
@@ -374,7 +384,7 @@ func (c *Config) Validate() error {
 		}
 	}
 
-	if len(c.AllowedMarks) == 0 {
+	if len(c.AllowedMarks) == 0 && !c.AutoFwmark {
 		return fmt.Errorf("allowed_mark is empty")
 	}
 	for i, m := range c.AllowedMarks {

@@ -10,7 +10,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Go-1.27.1-00ADD8?logo=go&logoColor=white" alt="Go">
   <img src="https://img.shields.io/badge/Platform-OpenWrt-orange" alt="OpenWrt">
-  <img src="https://img.shields.io/badge/Status-v1.4.x-blue" alt="Status">
+  <img src="https://img.shields.io/badge/Status-v1.6.x-blue" alt="Status">
 </p>
 Демон на Go, реализующий fail-close killswitch для OpenWrt поверх nftables.
 Предназначен для использования с Passwall2: весь немаркированный трафик
@@ -20,6 +20,7 @@
 
 - Атомарное применение правил nftables (nft transaction)
 - Автоматический rollback в baseline при ошибках
+- Автоопределение firewall-mark прокси (переживает апдейты Passwall2)
 - Блокировка DNS / DoT / DoQ / DoH утечек
 - Опциональная блокировка QUIC (UDP/443)
 - Защита LAN-клиентов через forward-хук
@@ -156,4 +157,4 @@ https://github.com/Artronah1/KSD/releases/latest
 ## Статус
 
 - v3.5 (shell) — reference implementation, frozen 2026-08-30
-- v1.3.x (Go) — current stable release
+- v1.6.x (Go) — current stable release
