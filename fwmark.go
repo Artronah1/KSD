@@ -70,50 +70,77 @@ func distinctMarks(re *regexp.Regexp, text string) map[string]bool {
 	return out
 }
 
-// DetectFwmark returns the firewall mark the routing proxy is using and where
-// it was found. The live ruleset is preferred over the package script.
-func DetectFwmark(c *Config) (mark, source string) {
-	fam, tbl := c.SourceFamily, c.SourceTable
-	if fam == "" || tbl == "" {
-		fam, tbl = "inet", "passwall2"
+// DetectFwmark returns the firewall mark the routing proxy is using, a human
+// source string, and the *complete* set of marks the provider's contract adds
+// to allowed_mark.
+//
+// For a fixed-mark provider (Tachyon) the whole contract is returned at once:
+// the proxy does not expose a single "its mark" the way Passwall2 does, and a
+// parser that refused to answer on seeing several marks would leave the router
+// unable to route its own traffic. For a single-mark provider (Passwall2) the
+// live ruleset is preferred over the package script, exactly as before.
+func DetectFwmark(c *Config) (mark, source string, marks []string) {
+	p := c.resolveProvider()
+	if p == nil {
+		return "", "", nil
 	}
-	if nftTableExists(fam, tbl) {
-		if out, err := nft("list", "table", fam, tbl); err == nil {
+	if len(p.Marks) > 0 {
+		// Fixed contract: report the last mark as the "primary" (most
+		// distinctive) one, but trust them all.
+		return p.Marks[len(p.Marks)-1], "provider " + p.Name, append([]string(nil), p.Marks...)
+	}
+	if nftTableExists(p.Family, p.Table) {
+		if out, err := nft("list", "table", p.Family, p.Table); err == nil {
 			if m, ok := parseMarkFromTable(string(out)); ok {
-				return m, "live table " + fam + " " + tbl
+				return m, "live table " + p.Family + " " + p.Table, []string{m}
 			}
 		}
 	}
-	if c.FwmarkSourcePath != "" {
-		if b, err := os.ReadFile(c.FwmarkSourcePath); err == nil {
+	// Script fallback. For Passwall2 the user-configurable fwmark_source_path
+	// wins over the built-in default, preserving the pre-provider behaviour.
+	script := p.ScriptPath
+	if p.Name == ProviderPasswall2 && strings.TrimSpace(c.FwmarkSourcePath) != "" {
+		script = c.FwmarkSourcePath
+	}
+	if script != "" {
+		if b, err := os.ReadFile(script); err == nil {
 			if m, ok := parseFwmarkScript(string(b)); ok {
-				return m, c.FwmarkSourcePath
+				return m, script, []string{m}
 			}
 		}
 	}
-	return "", ""
+	return "", "", nil
 }
 
-// EnsureDetectedFwmark appends the detected proxy mark to AllowedMarks if it is
-// not already there, and returns the normalized mark that was added ("" if
+// EnsureDetectedFwmark appends every detected proxy mark to AllowedMarks if not
+// already present, and returns the normalized marks that were added (nil if
 // nothing changed). Idempotent: safe to call on every poll.
-func (c *Config) EnsureDetectedFwmark() string {
+func (c *Config) EnsureDetectedFwmark() []string {
 	if !c.AutoFwmark {
-		return ""
+		return nil
 	}
-	m, _ := DetectFwmark(c)
-	if m == "" {
-		return ""
+	_, _, marks := DetectFwmark(c)
+	if len(marks) == 0 {
+		return nil
 	}
-	nm, err := normalizeMark(m)
-	if err != nil {
-		return ""
-	}
-	for _, have := range c.AllowedMarks {
-		if have == nm {
-			return ""
+	var added []string
+	for _, m := range marks {
+		nm, err := normalizeMark(m)
+		if err != nil {
+			continue
 		}
+		dup := false
+		for _, have := range c.AllowedMarks {
+			if have == nm {
+				dup = true
+				break
+			}
+		}
+		if dup {
+			continue
+		}
+		c.AllowedMarks = append(c.AllowedMarks, nm)
+		added = append(added, nm)
 	}
-	c.AllowedMarks = append(c.AllowedMarks, nm)
-	return nm
+	return added
 }

@@ -52,6 +52,41 @@ nft list sets table inet passwall2
 
 ksd 会检查集合类型是 `ipv4_addr`，不是就拒绝使用并报错。
 
+也可以设为 `none`：只信任 mark + `static_vps`。**Tachyon 必须用 `none`** ——
+它不发布节点 IP 集合，完全依赖 mark。
+
+### 代理类型（provider）
+
+```uci
+option provider 'auto'
+```
+
+| 值 | 说明 |
+|---|---|
+| `auto` | 默认。看哪张活表在就选谁：`inet passwall2` 优先，否则 `inet TachyonTable` |
+| `passwall2` | 强制按 Passwall2 契约（单一 mark，活动表优先于脚本） |
+| `tachyon` | 强制按 Tachyon 契约（固定多 mark） |
+| `none` | 不自动探测 mark |
+
+Tachyon 与 Passwall2 的两点区别决定了它需要单独的 provider：
+
+1. **多个 mark**。Tachyon 给"路由器自身流量"打 tproxy mark（`0x10000000`），
+   给核心自己的上游 socket 打 bypass/default mark（`0x40000000`），还保留一个
+   兼容用的 legacy tproxy mark（`0x04000000`）。旧的解析器看到多个不同 mark 会
+   拒绝作答（这对单 mark 代理是对的，对 Tachyon 就完全失效）。
+2. **不发布节点集合**。Tachyon 把节点地址留在核心内部，只靠 mark，所以配套用
+   `source_set none`。
+
+`auto` 模式下，Tachyon 的全部 mark 契约会被并入 `allowed_mark`；Passwall2 保持
+原来的单 mark 探测。
+
+> **路由器自身流量**：Tachyon 有"路由路由器自身流量"（`route_router_traffic`）
+> 开关。关掉时，路由器本机发起的连接（apk、NTP、订阅抓取、本机 curl/wget）不带
+> mark，会命中 ksd 的终止 drop —— LAN 客户端看着"网是通的"，但路由器自己
+> `apk update` 会卡住。`ksd status` 会打印 `[WARN]` 提示。正确姿势是打开它，让
+> 路由器自己的流量也走隧道，这与 KSD 的 fail-close 哲学一致：不打 mark 的东西一律
+> 出不去，路由器也不例外。
+
 ### 网络
 
 | 选项 | 默认 | 说明 |

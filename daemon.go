@@ -17,6 +17,7 @@ package main
 
 import (
 	"context"
+	"strings"
 	"time"
 )
 
@@ -252,8 +253,9 @@ func (d *Daemon) verifyTick(wan WANStatus) {
 	// it every verify cycle: if it changed, the model diverges from the kernel and
 	// the verification below reinstalls automatically. This is what stops the
 	// "DNS died after a Passwall2 update" failure from recurring.
-	if added := c.EnsureDetectedFwmark(); added != "" {
-		Warnf("proxy firewall mark changed — now trusting %s; re-installing ruleset", added)
+	if added := c.EnsureDetectedFwmark(); len(added) > 0 {
+		Warnf("proxy firewall mark changed — now trusting %s; re-installing ruleset",
+			strings.Join(added, " "))
 		if st.Mode == "full" {
 			d.tryFull(wan)
 			return

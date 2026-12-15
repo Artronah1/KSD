@@ -33,6 +33,12 @@
 
     Passwall2 — считывает inet passwall2 psw2_vps (проверено).
 
+    Tachyon — provider tachyon, source_set none: доверяет контракту меток
+    Tachyon (router-traffic tproxy, legacy tproxy, core egress). При
+    выключенной опции Tachyon «маршрутизировать трафик роутера» собственный
+    трафик роутера (apk/NTP) окажется немаркированным и будет отброшен —
+    ksd status предупредит об этом.
+
     Mihomo / OpenClash — source_set none + allowed_mark '<routing-mark>'
     (принимаются десятичные метки: 6666).
 

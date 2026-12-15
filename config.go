@@ -56,6 +56,7 @@ type Config struct {
 	// --- proxy firewall mark discovery ---
 	AutoFwmark       bool   // auto_fwmark: trust the proxy's current mark
 	FwmarkSourcePath string // fwmark_source_path: package script declaring FWMARK
+	Provider         string // provider: auto | passwall2 | tachyon | none
 
 	DOHServers []string
 	NTPServers []string
@@ -117,6 +118,7 @@ func DefaultConfig() *Config {
 
 		AutoFwmark:       true,
 		FwmarkSourcePath: DefaultPasswallScript,
+		Provider:         ProviderAuto,
 
 		WANInterface:  "wan",
 		AllowedIfaces: []string{"lo", "br-lan"},
@@ -256,6 +258,7 @@ func LoadConfig(path string) (*Config, error) {
 
 	c.AutoFwmark = getBool("auto_fwmark", c.AutoFwmark)
 	c.FwmarkSourcePath = getStr("fwmark_source_path", c.FwmarkSourcePath)
+	c.Provider = getStr("provider", c.Provider)
 
 	c.AllowedMarks = getList("allowed_mark", c.AllowedMarks)
 	c.AllowedIfaces = getList("allowed_iface", c.AllowedIfaces)

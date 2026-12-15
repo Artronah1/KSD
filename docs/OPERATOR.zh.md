@@ -13,7 +13,9 @@
 
 ksd 是用 Go 编写的常驻守护进程，基于 nftables 为 OpenWrt 实现 fail-close 防火墙。路由器发出的所有出站流量要么：
 
-- 带有 Passwall2 打的标记（`allowed_mark`：`0x50535732`、`0x000000ff`）；
+- 带有代理打的标记 —— Passwall2（默认 `0x50535732`、`0x000000ff`）或 Tachyon
+  （整套标记契约：`0x04000000`、`0x10000000`、`0x40000000`），见 `allowed_mark`
+  与 `provider`；
 - 去往允许的 VPS 地址（动态集合 `vps_ipv4`）；
 - 经由受信任接口发出（`allowed_iface`：`lo`、`br-lan`）；
 - 属于已建立/相关（established/related）连接；
@@ -333,6 +335,8 @@ nft list set inet passwall2 psw2_vps
 ```
 
 - 集合名必须与 `source_set` 一致（默认 `inet passwall2 psw2_vps`），类型必须是 `ipv4_addr`，否则 ksd 会拒绝使用。
+- **Tachyon** 不发布节点地址集合，因此对它而言 `source_set none` 是正常的 ——
+  信任建立在标记上（`provider tachyon`）。此时 `Source: none` 不是错误。
 - 检查 `static_vps` 和 `merge_static_vps`。
 - 在 `strict_mode=1` 下，集合为空会阻断所有未打标记的流量。这是预期行为。
 - 清空集合之前，ksd 会等待 `empty_source_grace_sec`（15 秒）。

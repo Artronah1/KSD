@@ -14,11 +14,12 @@ Zero dependencies (`go.mod` has no `require`). The binary is about 2.5 MB, which
 
 ---
 
-## Code structure (12 .go files, about 2,900 lines)
+## Code structure (13 .go files, about 3,100 lines)
 
 | File | Responsibility |
 |---|---|
 | `config.go` | Typed configuration plus validation; replaces roughly 250 lines of `config_get` and regexes |
+| `provider.go` | Which proxy is installed (Passwall2 / Tachyon) and its mark/source contract |
 | `uci.go` | Parses the UCI file directly, without exec'ing `uci` |
 | `nft.go` | `nft` wrapper plus a minimal JSON model (decoded on demand, so it doesn't break if the schema changes) |
 | `ruleset.go` | Declarative rule model plus rendering |

@@ -31,6 +31,10 @@ unless it is headed to an allowed VPS address.
 ### Works with
 
 - **Passwall2** — reads `inet passwall2 psw2_vps` (tested).
+- **Tachyon** — `provider tachyon`, `source_set none`: trusts Tachyon's mark
+  contract (router-traffic tproxy, legacy tproxy, core egress). If Tachyon's
+  "route the router's own traffic" option is off, the router's own egress
+  (`apk`, NTP) is unmarked and will be dropped — `ksd status` warns about it.
 - **Mihomo / OpenClash** — `source_set none` + `allowed_mark '<routing-mark>'`
   (decimal marks accepted: `6666`).
 - **mwan3** — `source_set none` + `allowed_mark '<value>/<mask>'`

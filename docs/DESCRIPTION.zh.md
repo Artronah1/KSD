@@ -14,11 +14,12 @@ GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ksd
 
 ---
 
-## 代码结构（12 个 .go，约 2900 行）
+## 代码结构（13 个 .go，约 3100 行）
 
 | 文件 | 职责 |
 |---|---|
 | `config.go` | 类型化配置 + 校验，替代约 250 行 `config_get` + 正则 |
+| `provider.go` | 识别已装代理（Passwall2 / Tachyon）及其标记、节点来源契约 |
 | `uci.go` | 直接解析 UCI 文件，不 exec `uci` |
 | `nft.go` | `nft` 封装 + 极简 JSON 模型（按需解码，schema 变了也不崩） |
 | `ruleset.go` | 声明式规则模型 + 渲染 |

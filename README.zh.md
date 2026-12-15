@@ -32,6 +32,11 @@
 
     Passwall2 — 读取 inet passwall2 psw2_vps（已测试）。
 
+    Tachyon — provider tachyon、source_set none：信任 Tachyon 的整套标记契约
+    （router-traffic tproxy、legacy tproxy、core egress）。若 Tachyon 的
+    「路由路由器自身流量」关闭，路由器自身出口（apk/NTP）不带标记、会被丢弃，
+    ksd status 会给出 [WARN] 警告。
+
     Mihomo / OpenClash — source_set none + allowed_mark '<routing-mark>'
     （接受十进制标记：6666）。
 

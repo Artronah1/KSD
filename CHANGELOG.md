@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-15
+
+### Added
+
+- **Tachyon support (`provider`, default `auto`).** ksd now understands
+  Tachyon as a first-class routing proxy alongside Passwall2.
+
+  Tachyon differs from Passwall2 in two ways that the old mark reader could
+  not express:
+
+  - It stamps **several** marks, not one. Router-originated traffic is marked
+    its tproxy mark (`0x10000000`), the core's own upstream sockets carry its
+    bypass/default mark (`0x40000000`), and a legacy tproxy value
+    (`0x04000000`) is kept for compatibility. The old parser deliberately
+    refused to answer when it saw more than one mark — correct for a proxy
+    with a single mark, useless for Tachyon.
+  - It publishes **no** nft set of node addresses (Passwall2 has `psw2_vps`).
+    Tachyon keeps endpoints inside the core and relies purely on marks, so a
+    Tachyon setup runs with `source_set none`.
+
+  With `provider=auto`, ksd selects Passwall2 or Tachyon by which live table
+  is present (`inet passwall2` / `inet TachyonTable`). Tachyon's whole mark
+  contract is added to `allowed_mark`; Passwall2 keeps the previous
+  single-mark detection, with the live table preferred over the script.
+
+- **`route_router_traffic` warning.** Tachyon can route the router's *own*
+  traffic (apk, NTP, subscription fetch, `wget`/`curl` on the router) through
+  the tunnel. When that feature is off, router-originated sockets carry no
+  mark and fall through to ksd's terminal output drop: the router looks online
+  to LAN clients, but `apk update` and similar hang. `ksd status` now prints a
+  `[WARN]` in that case, pointing at the Tachyon setting. This is a
+  configuration diagnosis, not a killswitch fault — the fail-close bridge
+  itself is working exactly as designed.
+
+  The intended model is "the router's own traffic also goes through the
+  tunnel", which is consistent with the killswitch philosophy: nothing leaves
+  unmarked, and the router is no exception.
+
 ## [1.6.0] — 2026-12-05
 
 ### Added

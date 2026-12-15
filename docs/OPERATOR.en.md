@@ -13,7 +13,9 @@
 
 ksd is a resident Go daemon that implements a fail-close firewall for OpenWrt on top of nftables. All outbound traffic from the router is either:
 
-- marked by Passwall2 (`allowed_mark`: `0x50535732`, `0x000000ff`);
+- marked by a proxy — Passwall2 (default `0x50535732`, `0x000000ff`) or Tachyon
+  (its whole mark contract: `0x04000000`, `0x10000000`, `0x40000000`), see
+  `allowed_mark` and `provider`;
 - headed to an allowed VPS address (dynamic set `vps_ipv4`);
 - leaving through a trusted interface (`allowed_iface`: `lo`, `br-lan`);
 - part of an established/related connection;
@@ -333,6 +335,9 @@ nft list set inet passwall2 psw2_vps
 ```
 
 - The set name must match `source_set` (default `inet passwall2 psw2_vps`) and the type must be `ipv4_addr`, otherwise ksd refuses to use it.
+- **Tachyon** publishes no node-address set, so `source_set none` is normal for
+  it — trust is built on marks (`provider tachyon`). `Source: none` is not an
+  error in that case.
 - Check `static_vps` and `merge_static_vps`.
 - With `strict_mode=1`, an empty set blocks all unmarked traffic. This is expected.
 - Before clearing the set, ksd waits `empty_source_grace_sec` (15 s).
@@ -340,6 +345,31 @@ nft list set inet passwall2 psw2_vps
 ### `output_leak_drops` growing slowly
 
 Most often this is NTP: set `ntp_servers`, run `ksd reset-counters`, and observe.
+If the proxy is Tachyon and the counter grows while LAN clients still have
+internet, check `route_router_traffic` (see "Router itself cannot reach the
+internet" above): this is the router's own unmarked traffic.
+
+### Router itself cannot reach the internet (apk/NTP hang), but LAN works
+
+Symptom: LAN clients have internet, but on the router itself `apk update`,
+`wget`, `curl` or time sync hang. This is not a killswitch failure — it means the
+router's own traffic is not marked by the proxy and falls into the
+`killswitch_output` terminal drop (fail-close working as designed).
+
+```bash
+ksd status | grep -i "router"
+```
+
+ksd prints a `[WARN]` about `route_router_traffic` when it sees Tachyon with the
+"route the router's own traffic" option disabled. The right fix is to enable it
+in the Tachyon panel, so the router's own traffic also goes through the tunnel —
+exactly what KSD's philosophy requires: nothing leaves unmarked. Verify with:
+
+```bash
+nft list counter inet killswitch_table output_leak_drops
+```
+
+It should stop growing once the option is enabled.
 
 ### Forward counters always zero
 
