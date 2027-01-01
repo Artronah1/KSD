@@ -13,14 +13,14 @@
   <img src="https://img.shields.io/badge/Status-v1.7.x-blue" alt="Status">
 </p>
 Демон на Go, реализующий fail-close killswitch для OpenWrt поверх nftables.
-Предназначен для использования с Passwall2: весь немаркированный трафик
-блокируется, если он не идёт к разрешённым VPS-адресам.
+Работает с роутинговым прокси (Passwall2 или Tachyon): весь немаркированный
+трафик блокируется — ничто не выходит мимо туннеля.
 
 ## Возможности
 
 - Атомарное применение правил nftables (nft transaction)
 - Автоматический rollback в baseline при ошибках
-- Автоопределение firewall-mark прокси (переживает апдейты Passwall2)
+- Автоопределение firewall-mark прокси (переживает обновления Passwall2 и Tachyon)
 - Блокировка DNS / DoT / DoQ / DoH утечек
 - Опциональная блокировка QUIC (UDP/443)
 - Защита LAN-клиентов через forward-хук

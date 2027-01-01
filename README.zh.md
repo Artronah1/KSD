@@ -13,13 +13,14 @@
   <img src="https://img.shields.io/badge/Status-v1.7.x-blue" alt="Status">
 </p>
 基于 nftables、用 Go 编写的 OpenWrt fail-close killswitch 守护进程。
-设计用于配合 Passwall2：所有未打标记的流量一律阻断，
-除非其目的地是允许的 VPS 地址。
+配合路由代理（Passwall2 或 Tachyon）：所有未打标记的流量一律阻断——
+不会有流量绕过隧道外泄。
 
 ## 功能
 
 - 原子化应用 nftables 规则（nft 事务）
 - 出错时自动回滚到 baseline
+- 自动识别代理防火墙标记（跨越 Passwall2 与 Tachyon 更新）
 - 阻断 DNS / DoT / DoQ / DoH 泄漏
 - 可选的 QUIC（UDP/443）阻断
 - 通过 forward 钩子保护 LAN 客户端

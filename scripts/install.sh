@@ -168,7 +168,8 @@ fi
 log "gateway: $GW (mac: ${GW_MAC:-unknown})"
 
 # ---------- detect VPS source set (best-effort) ----------
-log "detecting VPS source set"
+log "detecting routing proxy / VPS source set"
+PROVIDER="auto"
 SOURCE_SET=""
 for tbl in passwall2 passwall sing-box xray v2ray; do
     if nft list table inet "$tbl" >/dev/null 2>&1; then
@@ -178,11 +179,21 @@ for tbl in passwall2 passwall sing-box xray v2ray; do
         [ -n "$SET" ] && { SOURCE_SET="inet $tbl $SET"; break; }
     fi
 done
-if [ -n "$SOURCE_SET" ]; then
-    log "VPS source: $SOURCE_SET"
+# Tachyon keeps its endpoints inside the core and relies on marks only, so it
+# has no nft endpoint set (source_set 'none'). It takes precedence here, as the
+# model this project targets first.
+if nft list table inet TachyonTable >/dev/null 2>&1; then
+    PROVIDER="tachyon"
+    SOURCE_SET="none"
+    log "detected Tachyon (marks-only) -> source_set 'none', provider 'tachyon'"
+fi
+if [ "$SOURCE_SET" = "none" ]; then
+    log "source: none (marks-only), provider: $PROVIDER"
+elif [ -n "$SOURCE_SET" ]; then
+    log "VPS source: $SOURCE_SET, provider: $PROVIDER"
 else
-    warn "no VPS set detected; writing source_set='inet passwall2 psw2_vps' (edit manually)"
-    SOURCE_SET="inet passwall2 psw2_vps"
+    warn "no routing proxy detected; writing source_set='none' (marks-only; edit manually if you run Passwall2)"
+    SOURCE_SET="none"
 fi
 
 # ---------- check flow offloading ----------
@@ -272,10 +283,11 @@ config killswitch 'main'
 	option table_name 'killswitch_table'
 	option set_name 'vps_ipv4'
 	option source_set '$SOURCE_SET'
+	option provider '$PROVIDER'
+	option auto_fwmark '1'
 	option wan_interface 'wan'
 	option wan_device '$WAN_DEV'
 $(for i in $LAN_IFACES; do printf '\tlist allowed_iface %s\n' "'$i'"; done)
-	list allowed_mark '0x50535732'
 	list allowed_mark '0x000000ff'
 	option strict_mode '1'
 	option dns_block_enabled '1'

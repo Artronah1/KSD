@@ -13,13 +13,14 @@
   <img src="https://img.shields.io/badge/Status-v1.7.x-blue" alt="Status">
 </p>
 A Go daemon that implements a fail-close killswitch for OpenWrt on top of nftables.
-Intended for use with Passwall2: all unmarked traffic is blocked
-unless it is headed to an allowed VPS address.
+Works with a routing proxy (Passwall2 or Tachyon): all unmarked traffic is
+blocked — nothing escapes outside the tunnel.
 
 ## Features
 
 - Atomic application of nftables rules (nft transaction)
 - Automatic rollback to baseline on errors
+- Proxy firewall-mark autodetection (survives Passwall2 and Tachyon updates)
 - Blocking of DNS / DoT / DoQ / DoH leaks
 - Optional QUIC (UDP/443) blocking
 - LAN client protection via the forward hook
