@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.1] — 2027-01-01
+
+### Fixed
+
+- **Installer (`scripts/install.sh`)** now understands Tachyon. It probes for
+  `inet TachyonTable` and, when found, writes `source_set 'none'` with
+  `provider 'tachyon'` instead of falling through to a Passwall2-only default
+  and a misleading warning. The generated config also carries `provider` and
+  `auto_fwmark`, and the dead `0x50535732` mark is no longer written.
+- **Dead default mark**: dropped `0x50535732` — a Passwall2 26.x-era value that
+  nothing sets any more — from the built-in defaults in `config.go` and from
+  `scripts/ksdc`. With `auto_fwmark` (on by default) the live proxy mark is
+  appended automatically, so `0x000000ff` is the only always-trusted value.
+- **Example config (`openwrt/killswitch.config`)**: `source_set` now defaults to
+  `'none'` (Tachyon), with the Passwall2 alternative documented inline.
+
+### Changed
+
+- **Docs**: the READMEs describe the daemon as working with Passwall2 *or*
+  Tachyon; `BUILD.md` tracks OpenWrt 25.12.6 (r33311); the operator guides no
+  longer list `0x50535732` as a default mark. CHANGELOG link-refs regenerated
+  for every release from 1.1.1 up to 1.7.1.
+
 ## [1.7.0] — 2026-12-15
 
 ### Added
@@ -412,7 +435,22 @@ Initial public release.
 - Periodic verification of the rules in the kernel.
 - Zero external dependencies (CGO_ENABLED=0, static build).
 
-[Unreleased]: https://github.com/Artronah1/KSD/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Artronah1/KSD/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/Artronah1/KSD/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/Artronah1/KSD/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/Artronah1/KSD/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/Artronah1/KSD/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/Artronah1/KSD/compare/v1.3.3...v1.4.0
+[1.3.3]: https://github.com/Artronah1/KSD/compare/v1.3.2...v1.3.3
+[1.3.2]: https://github.com/Artronah1/KSD/compare/v1.3.1...v1.3.2
+[1.3.1]: https://github.com/Artronah1/KSD/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/Artronah1/KSD/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/Artronah1/KSD/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/Artronah1/KSD/compare/v1.1.4...v1.2.0
+[1.1.4]: https://github.com/Artronah1/KSD/compare/v1.1.3...v1.1.4
+[1.1.3]: https://github.com/Artronah1/KSD/compare/v1.1.2...v1.1.3
+[1.1.2]: https://github.com/Artronah1/KSD/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/Artronah1/KSD/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Artronah1/KSD/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Artronah1/KSD/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Artronah1/KSD/releases/tag/v1.0.0

@@ -1,7 +1,7 @@
 # 编译与部署
 
 目标设备：**Routerich AX3000 v1**（MT7981，aarch64_cortex-a53，512MB RAM）
-系统：**OpenWrt 25.12.5, r33051-f5dae5ece4**
+系统：**OpenWrt 25.12.6, r33311-981c978eff**
 
 ## 0. 为什么这套代码零依赖
 

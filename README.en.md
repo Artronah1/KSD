@@ -111,7 +111,7 @@ binary; installs the service.
 
 **Options:**
 
-    sh /tmp/install.sh -v v1.1.4           # pin a version
+    sh /tmp/install.sh -v v1.7.1           # pin a version
     sh /tmp/install.sh -f /tmp/ksd-arm64   # local binary
 
 **If `/etc/config/killswitch` already exists** — the installer keeps it

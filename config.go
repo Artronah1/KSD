@@ -122,7 +122,7 @@ func DefaultConfig() *Config {
 
 		WANInterface:  "wan",
 		AllowedIfaces: []string{"lo", "br-lan"},
-		AllowedMarks:  []string{"0x50535732", "0x000000ff"},
+		AllowedMarks:  []string{"0x000000ff"},
 
 		StrictMode:     true,
 		DNSBlock:       true,

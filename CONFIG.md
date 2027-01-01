@@ -94,7 +94,7 @@ Tachyon 与 Passwall2 的两点区别决定了它需要单独的 provider：
 | `wan_interface` | `wan` | netifd 逻辑接口名（用于 ubus） |
 | `wan_device` | 空 | 显式指定设备（如 `eth1`），跳过 ubus 探测 |
 | `allowed_iface` | `lo` `br-lan` | 受信任出接口，放行。**写错会把自己的 SSH 挡掉** |
-| `allowed_mark` | `0x50535732` `0x000000ff` | passwall2 打的 mark |
+| `allowed_mark` | `0x000000ff` | 始终信任的基础 mark；代理自身的 mark 由 `auto_fwmark` 追加 |
 | `auto_fwmark` | `1` | 自动探测代理当前使用的 mark 并追加到信任列表 |
 | `fwmark_source_path` | `/usr/share/passwall2/nftables.sh` | 从哪个脚本读取 `FWMARK=`（仅当活动规则集探测失败时使用） |
 

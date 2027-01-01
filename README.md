@@ -134,7 +134,7 @@ https://github.com/Artronah1/KSD/releases/latest
 
 **Опции:**
 
-    sh /tmp/install.sh -v v1.1.4        # конкретная версия
+    sh /tmp/install.sh -v v1.7.1        # конкретная версия
     sh /tmp/install.sh -f /tmp/ksd-arm64  # локальный бинарник
 
 **Если конфиг `/etc/config/killswitch` уже существует** — installer его

@@ -321,7 +321,7 @@ load_config() {
 
     # Списки
     ALLOWED_MARKS=$(uci -q show killswitch.main.allowed_mark 2>/dev/null | cut -d= -f2 | tr -d "'" | tr '\n' ' ')
-    [ -z "$ALLOWED_MARKS" ] && ALLOWED_MARKS="0x50535732 0x000000ff"
+    [ -z "$ALLOWED_MARKS" ] && ALLOWED_MARKS="0x000000ff"
 
     ALLOWED_IFACES=$(uci -q show killswitch.main.allowed_iface 2>/dev/null | cut -d= -f2 | tr -d "'" | tr '\n' ' ')
     [ -z "$ALLOWED_IFACES" ] && ALLOWED_IFACES="lo br-lan"

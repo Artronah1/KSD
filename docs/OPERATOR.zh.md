@@ -13,9 +13,9 @@
 
 ksd 是用 Go 编写的常驻守护进程，基于 nftables 为 OpenWrt 实现 fail-close 防火墙。路由器发出的所有出站流量要么：
 
-- 带有代理打的标记 —— Passwall2（默认 `0x50535732`、`0x000000ff`）或 Tachyon
-  （整套标记契约：`0x04000000`、`0x10000000`、`0x40000000`），见 `allowed_mark`
-  与 `provider`；
+- 带有代理打的标记 —— Passwall2（`0x50535732`/`0x50005732`）或 Tachyon（整套标记
+  契约：`0x04000000`、`0x10000000`、`0x40000000`）；基础信任值为 `0x000000ff`，
+  其余由 `auto_fwmark` 自动追加，见 `allowed_mark` 与 `provider`；
 - 去往允许的 VPS 地址（动态集合 `vps_ipv4`）；
 - 经由受信任接口发出（`allowed_iface`：`lo`、`br-lan`）；
 - 属于已建立/相关（established/related）连接；

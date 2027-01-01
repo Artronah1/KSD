@@ -114,7 +114,7 @@
 
 **选项：**
 
-    sh /tmp/install.sh -v v1.1.4           # 指定版本
+    sh /tmp/install.sh -v v1.7.1           # 指定版本
     sh /tmp/install.sh -f /tmp/ksd-arm64   # 使用本地二进制文件
 
 **如果 `/etc/config/killswitch` 已存在** — 安装脚本会保留，不修改。

@@ -13,9 +13,10 @@
 
 ksd is a resident Go daemon that implements a fail-close firewall for OpenWrt on top of nftables. All outbound traffic from the router is either:
 
-- marked by a proxy — Passwall2 (default `0x50535732`, `0x000000ff`) or Tachyon
-  (its whole mark contract: `0x04000000`, `0x10000000`, `0x40000000`), see
-  `allowed_mark` and `provider`;
+- marked by a proxy — Passwall2 (`0x50535732`/`0x50005732`) or Tachyon (its whole
+  mark contract: `0x04000000`, `0x10000000`, `0x40000000`); `0x000000ff` is the
+  base trusted value, the rest are added via `auto_fwmark`, see `allowed_mark`
+  and `provider`;
 - headed to an allowed VPS address (dynamic set `vps_ipv4`);
 - leaving through a trusted interface (`allowed_iface`: `lo`, `br-lan`);
 - part of an established/related connection;
